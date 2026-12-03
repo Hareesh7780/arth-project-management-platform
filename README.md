@@ -1,3 +1,17 @@
+
+# ARTH – Project Management Platform
+
+**A full-stack project management application built with React, FastAPI, PostgreSQL and PBAC.**
+
+## 🚀 Live Demo
+
+- **Frontend:** https://arth-project-management-platform-pink.vercel.app/
+- **Backend API:** https://arth-backend-jc7u.onrender.com
+- **API Documentation (Swagger):** https://arth-backend-jc7u.onrender.com/docs
+- **GitHub Repository:** https://github.com/Hareesh7780/arth-project-management-platform
+
+---
+
 # ARTH – Project Management Platform
 
 A full-stack project management application inspired by Jira and Trello. It allows users to manage projects, collaborate with project members, create and track tasks, and control access through a centralized Policy-Based Access Control (PBAC) system.
