@@ -11,19 +11,19 @@ app = FastAPI(
     version="1.0.0"
 )
 
-
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "http://localhost:5173",
-    "https://YOUR-VERCEL-DOMAIN.vercel.app",
-],
+        "http://localhost:5173",
+        "https://arth-project-management-platform-pink.vercel.app",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
 )
 
-
+# API routes
 app.include_router(health.router)
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(projects.router, prefix="/api/v1")
