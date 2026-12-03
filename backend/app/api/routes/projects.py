@@ -290,3 +290,37 @@ def remove_project_member(
     return {
         "message": "Project member removed successfully"
     }
+
+# ==========================================
+# 8. GET PROJECT MEMBERS
+# ==========================================
+
+@router.get("/{project_id}/members")
+def get_project_members(
+    project_id: int,
+    project: Project = Depends(
+        require_project_permission(VIEW_PROJECT)
+    ),
+    db: Session = Depends(get_db)
+):
+    members = (
+        db.query(User)
+        .join(
+            ProjectMember,
+            User.id == ProjectMember.user_id
+        )
+        .filter(
+            ProjectMember.project_id == project_id
+        )
+        .all()
+    )
+
+    return [
+        {
+            "id": member.id,
+            "name": member.name,
+            "email": member.email
+        }
+        for member in members
+    ]
+

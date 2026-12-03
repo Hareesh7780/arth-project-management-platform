@@ -93,7 +93,7 @@ def authorize(
     else:
         raise TypeError("Unsupported authorization resource")
 
-    # Check whether the user owns the project
+    # Check project ownership
     is_owner = project.owner_id == user.id
 
     # Check project membership
@@ -183,9 +183,16 @@ def authorize(
         if not isinstance(resource, Task):
             deny_access()
 
+        has_assignee = resource.assigned_to is not None
+        has_title = bool((resource.title or "").strip())
+        has_description = bool(
+            (resource.description or "").strip()
+        )
+
         if (
-            resource.assigned_to is not None
-            and bool(resource.title.strip())
+            has_assignee
+            and has_title
+            and has_description
         ):
             return True
 

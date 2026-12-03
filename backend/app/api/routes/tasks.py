@@ -4,7 +4,6 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_
 
 from app.db.session import get_db
-
 from app.models.user import User
 from app.models.project import Project
 from app.models.project_member import ProjectMember
@@ -31,13 +30,8 @@ from app.services.authorization import (
     COMPLETE_TASK
 )
 
-
 router = APIRouter(tags=["Tasks"])
 
-
-# ==========================================
-# 1. CREATE TASK
-# ==========================================
 
 @router.post(
     "/projects/{project_id}/tasks",
@@ -52,7 +46,6 @@ def create_task(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-
     if task_data.priority not in {"low", "medium", "high"}:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -93,11 +86,6 @@ def create_task(
     return new_task
 
 
-# ==========================================
-# 2. GET PROJECT TASKS
-# SEARCH, FILTER AND PAGINATION
-# ==========================================
-
 @router.get(
     "/projects/{project_id}/tasks",
     response_model=list[TaskResponse]
@@ -107,46 +95,21 @@ def get_project_tasks(
         require_project_permission(VIEW_PROJECT)
     ),
     db: Session = Depends(get_db),
-
-    search: str | None = Query(
-        default=None,
-        description="Search tasks by title or description"
-    ),
-
+    search: str | None = Query(default=None),
     task_status: str | None = Query(
         default=None,
-        alias="status",
-        description="Filter tasks by status"
+        alias="status"
     ),
-
-    priority: str | None = Query(
-        default=None,
-        description="Filter tasks by priority"
-    ),
-
-    page: int = Query(
-        default=1,
-        ge=1,
-        description="Page number"
-    ),
-
-    page_size: int = Query(
-        default=10,
-        ge=1,
-        le=100,
-        description="Number of tasks per page"
-    )
+    priority: str | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=100)
 ):
-
-    # Start with tasks belonging to this project
     query = db.query(Task).filter(
         Task.project_id == project.id
     )
 
-    # Search by title or description
     if search and search.strip():
         search_term = f"%{search.strip()}%"
-
         query = query.filter(
             or_(
                 Task.title.ilike(search_term),
@@ -154,32 +117,22 @@ def get_project_tasks(
             )
         )
 
-    # Filter by task status
     if task_status:
         query = query.filter(
             Task.status == task_status.lower()
         )
 
-    # Filter by priority
     if priority:
         query = query.filter(
             Task.priority == priority.lower()
         )
 
-    # Newest tasks first
     query = query.order_by(Task.created_at.desc())
 
-    # Pagination
     offset = (page - 1) * page_size
 
-    tasks = query.offset(offset).limit(page_size).all()
+    return query.offset(offset).limit(page_size).all()
 
-    return tasks
-
-
-# ==========================================
-# 3. VIEW SINGLE TASK
-# ==========================================
 
 @router.get(
     "/tasks/{task_id}",
@@ -193,10 +146,6 @@ def get_task(
     return task
 
 
-# ==========================================
-# 4. UPDATE TASK
-# ==========================================
-
 @router.put(
     "/tasks/{task_id}",
     response_model=TaskResponse
@@ -208,10 +157,7 @@ def update_task(
     ),
     db: Session = Depends(get_db)
 ):
-
-    update_data = task_data.model_dump(
-        exclude_unset=True
-    )
+    update_data = task_data.model_dump(exclude_unset=True)
 
     if not update_data:
         raise HTTPException(
@@ -268,10 +214,6 @@ def update_task(
     return task
 
 
-# ==========================================
-# 5. DELETE TASK
-# ==========================================
-
 @router.delete("/tasks/{task_id}")
 def delete_task(
     task: Task = Depends(
@@ -279,18 +221,11 @@ def delete_task(
     ),
     db: Session = Depends(get_db)
 ):
-
     db.delete(task)
     db.commit()
 
-    return {
-        "message": "Task deleted successfully"
-    }
+    return {"message": "Task deleted successfully"}
 
-
-# ==========================================
-# 6. COMPLETE TASK
-# ==========================================
 
 @router.patch(
     "/tasks/{task_id}/complete",
@@ -303,7 +238,6 @@ def complete_task(
     ),
     db: Session = Depends(get_db)
 ):
-
     if status_data.status != "completed":
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
